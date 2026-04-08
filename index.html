@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Era | Private Access</title>
+    <style>
+        :root { --gold: #ffcc33; --black: #050505; --red: #ff3e3e; }
+        body { background: radial-gradient(circle at center, #111 0%, #000 100%); color: white; font-family: 'Poppins', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        #stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        #login-screen { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); padding: 50px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); text-align: center; z-index: 100; transition: 0.8s ease; }
+        input { display: block; width: 260px; padding: 12px; margin: 15px auto; background: rgba(0,0,0,0.5); border: 1px solid var(--gold); color: white; border-radius: 50px; text-align: center; outline: none; }
+        button { padding: 10px 35px; background: var(--gold); border: none; color: black; font-weight: 700; cursor: pointer; border-radius: 50px; text-transform: uppercase; }
+        #envelope-container { display: none; z-index: 10; transition: opacity 0.8s ease; }
+        .envelope { width: 300px; height: 200px; background: #1a1a1a; border: 2px solid var(--gold); position: relative; cursor: pointer; transition: transform 0.8s; }
+        .envelope::before { content: ""; position: absolute; top: 0; z-index: 3; border-top: 100px solid var(--gold); border-left: 150px solid transparent; border-right: 150px solid transparent; transform-origin: top; transition: transform 0.6s; }
+        .open-flap::before { transform: rotateX(180deg); }
+        #final-letter { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5); width: 85%; max-width: 500px; background: #fff; color: #111; padding: 40px; border-radius: 10px; box-shadow: 0 0 50px rgba(255,255,255,0.2); z-index: 200; opacity: 0; transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .show-letter { opacity: 1 !important; transform: translate(-50%, -50%) scale(1) !important; }
+        .letter-content { font-size: 1rem; line-height: 1.8; text-align: justify; font-family: 'Georgia', serif; white-space: pre-line; }
+        .heart { position: absolute; pointer-events: none; animation: fly 3s linear forwards; z-index: 250; }
+        @keyframes fly { 0% { transform: translateY(0) scale(0); opacity: 1; } 100% { transform: translateY(-500px) rotate(45deg) scale(1.5); opacity: 0; } }
+    </style>
+</head>
+<body>
+    <canvas id="stars"></canvas>
+    <div id="login-screen">
+        <h2 style="color: var(--gold);">Identity Required</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="checkAuth()">Authenticate</button>
+    </div>
+    <div id="envelope-container">
+        <div class="envelope" id="env" onclick="startTransition()"></div>
+        <p id="hint" style="margin-top: 30px; color: var(--gold); text-align: center;">Tap the envelope to open</p>
+    </div>
+    <div id="final-letter">
+        <div class="letter-content" id="typewriter"></div>
+        <p style="text-align: right; font-weight: bold; margin-top: 20px; border-top: 1px solid #ddd; padding-top: 10px;">— Rikto</p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('stars'); const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const starArray = []; for(let i=0; i<100; i++) { starArray.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 2, speed: Math.random() * 0.5 }); }
+        function animateStars() { ctx.clearRect(0,0, canvas.width, canvas.height); ctx.fillStyle = "white"; starArray.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); s.y -= s.speed; if(s.y < 0) s.y = canvas.height; }); requestAnimationFrame(animateStars); }
+        animateStars();
+
+        const message = `Era,\n\nI’ve shared my feelings with you before. Perhaps the timing wasn't right, or maybe I just couldn’t find the right words back then. But honestly, that admiration I have for you hasn't faded at all—if anything, it’s only grown stronger.\n\nEven though we’ve never met in person, your presence and your personality have a distinct impact on me. There’s a certain grace and depth in your features that is rare to find. No matter how much I tried to look away or move on, I found it impossible to shift my focus from you.\n\nI don’t intend to bother you or put any pressure on you. It’s a genuine, deep-seated liking for who you are. As much as I admire you, I respect you even more.\n\nTake your time, and respond only if you feel comfortable.\n\nTake care.`;
+
+        function checkAuth() {
+            const u = document.getElementById('username').value.toLowerCase().trim();
+            const p = document.getElementById('password').value.toLowerCase().trim();
+            // Username = rikto, Password = era
+            if(u === 'rikto' && p === 'era') {
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => { document.getElementById('login-screen').style.display = 'none'; document.getElementById('envelope-container').style.display = 'block'; }, 800);
+            } else { alert("Try again..."); }
+        }
+
+        function startTransition() {
+            const env = document.getElementById('env'); const hint = document.getElementById('hint');
+            env.classList.add('open-flap'); hint.style.opacity = '0';
+            setTimeout(() => {
+                env.style.transform = 'translateY(100px)'; document.getElementById('envelope-container').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('envelope-container').style.display = 'none';
+                    const finalLetter = document.getElementById('final-letter'); finalLetter.style.display = 'block';
+                    setTimeout(() => { finalLetter.classList.add('show-letter'); typeWriter(); setInterval(spawnHearts, 300); }, 100);
+                }, 800);
+            }, 1000);
+        }
+
+        let i = 0; function typeWriter() { const container = document.getElementById('typewriter'); if (i < message.length) { container.innerHTML += message.charAt(i); i++; setTimeout(typeWriter, 35); } }
+        function spawnHearts() { const h = document.createElement('div'); h.classList.add('heart'); h.innerHTML = '💕❤️‍🩹❤️'; h.style.left = Math.random() * 100 + 'vw'; h.style.top = '100vh'; h.style.fontSize = (Math.random() * 20 + 10) + 'px'; document.body.appendChild(h); setTimeout(() => h.remove(), 3000); }
+    </script>
+</body>
+</html>
